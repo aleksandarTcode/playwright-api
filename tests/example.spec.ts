@@ -22,7 +22,7 @@ test('Get All Articles', async({ request}) => {
 })
 
 
-test('Create Article', async({request}) => {
+test('Create and Delete Article', async({request}) => {
   const tokenResponse = await request.post('https://conduit-api.bondaracademy.com/api/users/login', {
     data: {"user":{"email":"aleksandar.trmcic@gmail.com","password":"036371358"}}
   })
@@ -31,7 +31,7 @@ test('Create Article', async({request}) => {
   const authToken = 'Token ' + tokenResponseJSON.user.token
   // console.log(authToken)
 
-  const newArticleResponse = await request.post('	https://conduit-api.bondaracademy.com/api/articles/', {
+  const newArticleResponse = await request.post('https://conduit-api.bondaracademy.com/api/articles/', {
     data: {
        "article": {
         "title": "Test NEW",
@@ -50,6 +50,8 @@ test('Create Article', async({request}) => {
   expect(newArticleResponse.status()).toBe(201)
   expect(newArticleResponseJSON.article.title).toEqual('Test NEW')
 
+  const slugID = newArticleResponseJSON.article.slug
+
   const articlesResponse = await request.get('https://conduit-api.bondaracademy.com/api/articles?limit=10&offset=0', {
     headers: {
       Authorization: authToken
@@ -59,6 +61,16 @@ test('Create Article', async({request}) => {
 
   expect(newArticleResponse.status()).toBe(201)
   expect(articlesREsponseJSON.articles[0].title).toEqual('Test NEW')
+
+  const deleteArticleResponse = await request.delete(`https://conduit-api.bondaracademy.com/api/articles/${slugID}`, {
+    headers: {
+      Authorization: authToken
+    }
+  })
+
+  expect(deleteArticleResponse.status()).toBe(204)
+
+
 
 
 })
