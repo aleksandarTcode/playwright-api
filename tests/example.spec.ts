@@ -1,5 +1,18 @@
 import { test, expect } from '@playwright/test';
 
+let authToken: string
+
+test.beforeAll('run before all', async({request}) => {
+  const tokenResponse = await request.post('https://conduit-api.bondaracademy.com/api/users/login', {
+    data: {"user":{"email":"aleksandar.trmcic@gmail.com","password":"036371358"}}
+  })
+
+  const tokenResponseJSON = await tokenResponse.json()
+  authToken = 'Token ' + tokenResponseJSON.user.token
+
+})
+
+
 test('Get Test Tags', async ({ request }) => {
   const tagsResponse = await request.get('https://conduit-api.bondaracademy.com/api/tags')
   const tagsResponseJSON = await tagsResponse.json()
@@ -23,13 +36,6 @@ test('Get All Articles', async({ request}) => {
 
 
 test('Create and Delete Article', async({request}) => {
-  const tokenResponse = await request.post('https://conduit-api.bondaracademy.com/api/users/login', {
-    data: {"user":{"email":"aleksandar.trmcic@gmail.com","password":"036371358"}}
-  })
-
-  const tokenResponseJSON = await tokenResponse.json()
-  const authToken = 'Token ' + tokenResponseJSON.user.token
-  // console.log(authToken)
 
   const newArticleResponse = await request.post('https://conduit-api.bondaracademy.com/api/articles/', {
     data: {
@@ -74,14 +80,7 @@ test('Create and Delete Article', async({request}) => {
 
 
 test('Create, Update and Delete Article', async({request}) => {
-  const tokenResponse = await request.post('https://conduit-api.bondaracademy.com/api/users/login', {
-    data: {"user":{"email":"aleksandar.trmcic@gmail.com","password":"036371358"}}
-  })
-
-  const tokenResponseJSON = await tokenResponse.json()
-  const authToken = 'Token ' + tokenResponseJSON.user.token
-  // console.log(authToken)
-
+ 
   const newArticleResponse = await request.post('https://conduit-api.bondaracademy.com/api/articles/', {
     data: {
        "article": {
