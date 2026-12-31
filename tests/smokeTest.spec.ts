@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect } from '../utils/custom-expect';
 import { test } from '../utils/fixtures';
 
 let authToken: string
@@ -19,8 +19,8 @@ test('Get Articles', async({ api }) => {
         .params({limit:10, offset:0})
         .getRequest(200)
 
-    expect(response.articles.length).toBeLessThanOrEqual(10)
-    expect(response.articlesCount).toEqual(10)
+    expect(response.articles.length).shouldBeLessThanOrEqual(10)
+    expect(response.articlesCount).shouldEqual(10)
     
 })
 
@@ -29,7 +29,7 @@ test('Get Test Tags', async({ api }) => {
         .path('/tags')
         .getRequest(200)
 
-    expect(response.tags[0]).toEqual('Test')
+    expect(response.tags[0]).shouldEqual('Test')
     expect(response.tags.length).toBeLessThanOrEqual(10)
 })
 
@@ -46,7 +46,7 @@ test('Create and Delete Article', async({ api }) => {
             }
         })
         .postRequest(201)
-    expect(createArticleResponse.article.title).toEqual('Test NEW')
+    expect(createArticleResponse.article.title).shouldEqual('Test NEW')
     const slugID = createArticleResponse.article.slug
 
     const articlesResponse = await api
@@ -54,7 +54,7 @@ test('Create and Delete Article', async({ api }) => {
         .headers({Authorization: authToken})
         .params({limit:10, offset:0})
         .getRequest(200)
-    expect(articlesResponse.articles[0].title).toEqual('Test NEW')
+    expect(articlesResponse.articles[0].title).shouldEqual('Test NEW')
 
     await api
         .path(`/articles/${slugID}`)
@@ -66,7 +66,7 @@ test('Create and Delete Article', async({ api }) => {
         .headers({Authorization: authToken})
         .params({limit:10, offset:0})
         .getRequest(200)
-    expect(articlesResponseNew.articles[0].title).not.toEqual('Test NEW')
+    expect(articlesResponseNew.articles[0].title).not.shouldEqual('Test NEW')
 })
 
 test('Create, Update and Delete Article', async({ api }) => {
@@ -82,7 +82,7 @@ test('Create, Update and Delete Article', async({ api }) => {
             }
         })
         .postRequest(201)
-    expect(createArticleResponse.article.title).toEqual('Test NEW')
+    expect(createArticleResponse.article.title).shouldEqual('Test NEW')
     const slugID = createArticleResponse.article.slug
 
     const updateArticleResponse = await api
@@ -98,7 +98,7 @@ test('Create, Update and Delete Article', async({ api }) => {
         })
         .putRequest(200)
 
-    expect(updateArticleResponse.article.title).toEqual('Test NEW Modified')
+    expect(updateArticleResponse.article.title).shouldEqual('Test NEW Modified')
     const newSlugId = updateArticleResponse.article.slug
 
 
@@ -107,7 +107,7 @@ test('Create, Update and Delete Article', async({ api }) => {
         .headers({Authorization: authToken})
         .params({limit:10, offset:0})
         .getRequest(200)
-    expect(articlesResponse.articles[0].title).toEqual('Test NEW Modified')
+    expect(articlesResponse.articles[0].title).shouldEqual('Test NEW Modified')
 
     await api
         .path(`/articles/${newSlugId}`)
@@ -119,5 +119,5 @@ test('Create, Update and Delete Article', async({ api }) => {
         .headers({Authorization: authToken})
         .params({limit:10, offset:0})
         .getRequest(200)
-    expect(articlesResponseNew.articles[0].title).not.toEqual('Test NEW Modified')
+    expect(articlesResponseNew.articles[0].title).not.shouldEqual('Test NEW Modified')
 })
